@@ -1,0 +1,64 @@
+﻿Analyzing lib...                                                
+
+warning - Unused import: 'package:collection/collection.dart' - lib\data\datasources\local\product_local_datasource.dart:2:8 - unused_import
+   info - Parameters ''id', 'name', 'costPrice', 'sellingPrice', 'stock', 'buyDate', 'expiredDate', and 'imagePath'' could be super parameters - lib\data\models\product_model.dart:4:9 - use_super_parameters
+   info - The member 'copyWith' overrides an inherited member but isn't annotated with '@override' - lib\data\models\product_model.dart:67:16 - annotate_overrides
+   info - Parameters ''id', 'transactionId', 'productId', 'soldPrice', and 'quantity'' could be super parameters - lib\data\models\transaction_item_model.dart:4:9 - use_super_parameters
+   info - The member 'copyWith' overrides an inherited member but isn't annotated with '@override' - lib\data\models\transaction_item_model.dart:50:24 - annotate_overrides
+   info - Parameters ''id', 'totalPrice', 'totalProfit', 'discountAmount', and 'dateTime'' could be super parameters - lib\data\models\transaction_model.dart:4:9 - use_super_parameters
+   info - The member 'copyWith' overrides an inherited member but isn't annotated with '@override' - lib\data\models\transaction_model.dart:54:20 - annotate_overrides
+  error - Undefined name 'AppConstants' - lib\main.dart:24:14 - undefined_identifier
+  error - The argument type 'CardTheme' can't be assigned to the parameter type 'CardThemeData?'.  - lib\main.dart:38:20 - argument_type_not_assignable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:41:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:56:11 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:57:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:58:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:59:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:60:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:62:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:63:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:64:12 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\main.dart:65:12 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\main.dart:67:26 - deprecated_member_use
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\product_provider.dart:133:12 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\product_provider.dart:135:12 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\product_provider.dart:137:12 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:119:12 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:121:12 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:123:12 - type_literal_in_constant_pattern
+  error - 'DateTimeParams' isn't a function - lib\presentation\manager\transaction_provider.dart:151:38 - invocation_of_non_function
+  error - The name 'DateTimeParams' is defined in the libraries 'package:pos_system/core/usecases/usecase.dart', 'package:pos_system/domain/usecases/transaction/get_daily_sales.dart', and 'package:pos_system/domain/usecases/transaction/get_monthly_sales.dart' - lib\presentation\manager\transaction_provider.dart:151:38 - ambiguous_import
+  error - 'DateTimeParams' isn't a function - lib\presentation\manager\transaction_provider.dart:166:40 - invocation_of_non_function
+  error - The name 'DateTimeParams' is defined in the libraries 'package:pos_system/core/usecases/usecase.dart', 'package:pos_system/domain/usecases/transaction/get_daily_sales.dart', and 'package:pos_system/domain/usecases/transaction/get_monthly_sales.dart' - lib\presentation\manager\transaction_provider.dart:166:40 - ambiguous_import
+  error - The function 'GetDailyProfit' isn't defined - lib\presentation\manager\transaction_provider.dart:178:26 - undefined_function
+  error - 'DateTimeParams' isn't a function - lib\presentation\manager\transaction_provider.dart:181:39 - invocation_of_non_function
+  error - The name 'DateTimeParams' is defined in the libraries 'package:pos_system/core/usecases/usecase.dart', 'package:pos_system/domain/usecases/transaction/get_daily_sales.dart', and 'package:pos_system/domain/usecases/transaction/get_monthly_sales.dart' - lib\presentation\manager\transaction_provider.dart:181:39 - ambiguous_import
+  error - The function 'GetMonthlyProfit' isn't defined - lib\presentation\manager\transaction_provider.dart:193:28 - undefined_function
+  error - 'DateTimeParams' isn't a function - lib\presentation\manager\transaction_provider.dart:196:41 - invocation_of_non_function
+  error - The name 'DateTimeParams' is defined in the libraries 'package:pos_system/core/usecases/usecase.dart', 'package:pos_system/domain/usecases/transaction/get_daily_sales.dart', and 'package:pos_system/domain/usecases/transaction/get_monthly_sales.dart' - lib\presentation\manager\transaction_provider.dart:196:41 - ambiguous_import
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:206:10 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:208:10 - type_literal_in_constant_pattern
+   info - Use 'TypeName _' instead of a type literal - lib\presentation\manager\transaction_provider.dart:210:10 - type_literal_in_constant_pattern
+warning - The value of the local variable 'productNotifier' isn't used - lib\presentation\pages\checkout_page.dart:100:11 - unused_local_variable
+  error - The method 'NoParams' isn't defined for the type '_CheckoutPageState' - lib\presentation\pages\checkout_page.dart:102:46 - undefined_method
+  error - The method 'File' isn't defined for the type '_CheckoutPageState' - lib\presentation\pages\checkout_page.dart:218:41 - undefined_method
+  error - Classes can only extend other classes - lib\presentation\pages\checkout_page.dart:462:42 - extends_non_class
+warning - The getter doesn't override an inherited getter - lib\presentation\pages\checkout_page.dart:474:21 - override_on_non_overriding_member
+  error - Undefined name 'AppConstants' - lib\presentation\pages\dashboard_page.dart:84:30 - undefined_identifier
+  error - Undefined name 'AppConstants' - lib\presentation\pages\dashboard_page.dart:118:30 - undefined_identifier
+  error - Undefined name 'AppConstants' - lib\presentation\pages\dashboard_page.dart:156:30 - undefined_identifier
+  error - Undefined name 'AppConstants' - lib\presentation\pages\dashboard_page.dart:190:30 - undefined_identifier
+  error - The argument type 'IconData' can't be assigned to the parameter type 'Widget?'.  - lib\presentation\pages\product_form_page.dart:242:29 - argument_type_not_assignable
+  error - The argument type 'IconData' can't be assigned to the parameter type 'Widget?'.  - lib\presentation\pages\product_form_page.dart:256:29 - argument_type_not_assignable
+warning - Unused import: 'package:image_picker/image_picker.dart' - lib\presentation\pages\product_list_page.dart:6:8 - unused_import
+  error - The name 'Uint8List' isn't a type, so it can't be used as a type argument - lib\presentation\pages\product_list_page.dart:17:10 - non_type_as_type_argument
+   info - 'Table.fromTextArray' is deprecated and shouldn't be used. Use TableHelper.fromTextArray() instead - lib\presentation\pages\product_list_page.dart:35:15 - deprecated_member_use
+  error - The name 'Uint8List' isn't a type, so it can't be used as a type argument - lib\presentation\pages\transaction_history_page.dart:15:10 - non_type_as_type_argument
+   info - 'Table.fromTextArray' is deprecated and shouldn't be used. Use TableHelper.fromTextArray() instead - lib\presentation\pages\transaction_history_page.dart:33:15 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\presentation\utils\app_styles.dart:89:29 - deprecated_member_use
+  error - The named parameter 'show' isn't defined - lib\presentation\utils\app_styles.dart:178:52 - undefined_named_parameter
+  error - The named parameter 'show' isn't defined - lib\presentation\utils\app_styles.dart:179:50 - undefined_named_parameter
+  error - The named parameter 'show' isn't defined - lib\presentation\utils\app_styles.dart:182:9 - undefined_named_parameter
+  error - The named parameter 'show' isn't defined - lib\presentation\utils\app_styles.dart:193:9 - undefined_named_parameter
+  error - The argument type 'Widget?' can't be assigned to the parameter type 'IconData?'.  - lib\presentation\widgets\custom_text_field.dart:46:30 - argument_type_not_assignable
+
