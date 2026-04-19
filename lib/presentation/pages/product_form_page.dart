@@ -64,6 +64,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     );
     _imagePath = widget.product?.imagePath;
     _originalImagePath = widget.product?.imagePath;
+    _recoverLostImage();
   }
 
   @override
@@ -90,6 +91,24 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
         _imageRemoved = false;
       });
     }
+  }
+
+  Future<void> _recoverLostImage() async {
+    final picker = ImagePicker();
+    final lostData = await picker.retrieveLostData();
+
+    if (!mounted || lostData.isEmpty) return;
+
+    final recoveredFile = (lostData.files != null && lostData.files!.isNotEmpty)
+        ? lostData.files!.first
+        : lostData.file;
+    if (recoveredFile == null) return;
+
+    setState(() {
+      _imagePath = recoveredFile.path;
+      _hasNewImageSelection = true;
+      _imageRemoved = false;
+    });
   }
 
   void _removeImage() {

@@ -33,6 +33,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final TextEditingController _discountController = TextEditingController(
     text: '0',
   );
+  final Map<int, TextEditingController> _negotiatedDiscountControllers = {};
 
   double get _subtotal {
     return _cart.fold(
@@ -58,6 +59,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   @override
   void dispose() {
     _discountController.dispose();
+    for (final controller in _negotiatedDiscountControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -79,6 +83,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           ),
         );
       }
+
+      final addedItem = _cart.firstWhere((item) => item.product.id == product.id);
+      _syncNegotiatedDiscountController(addedItem);
     });
   }
 
@@ -87,12 +94,14 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     setState(() {
       if (newQuantity <= 0) {
         _cart.removeWhere((cartItem) => cartItem.product.id == item.product.id);
+        _removeNegotiatedDiscountController(item);
       } else {
         final index = _cart.indexWhere(
           (cartItem) => cartItem.product.id == item.product.id,
         );
         if (index != -1) {
           _cart[index] = _cart[index].copyWith(quantity: newQuantity);
+          _syncNegotiatedDiscountController(_cart[index]);
         }
       }
     });
@@ -116,9 +125,46 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         _cart[index] = _cart[index].copyWith(
           soldPrice: item.originalUnitPrice - normalizedDiscount,
         );
+        _syncNegotiatedDiscountController(_cart[index]);
       }
     });
     onCartChanged?.call();
+  }
+
+  int _controllerKeyForItem(TransactionItemWithProduct item) {
+    return item.product.id ?? item.product.hashCode;
+  }
+
+  TextEditingController _getNegotiatedDiscountController(
+    TransactionItemWithProduct item,
+  ) {
+    final key = _controllerKeyForItem(item);
+    return _negotiatedDiscountControllers.putIfAbsent(
+      key,
+      () => TextEditingController(
+        text: CurrencyInputFormatter.formatFromNumber(item.negotiatedDiscount),
+      ),
+    );
+  }
+
+  void _syncNegotiatedDiscountController(TransactionItemWithProduct item) {
+    final controller = _getNegotiatedDiscountController(item);
+    final formattedValue = CurrencyInputFormatter.formatFromNumber(
+      item.negotiatedDiscount,
+    );
+
+    if (controller.text == formattedValue) return;
+
+    controller.value = TextEditingValue(
+      text: formattedValue,
+      selection: TextSelection.collapsed(offset: formattedValue.length),
+    );
+  }
+
+  void _removeNegotiatedDiscountController(TransactionItemWithProduct item) {
+    final key = _controllerKeyForItem(item);
+    final controller = _negotiatedDiscountControllers.remove(key);
+    controller?.dispose();
   }
 
   Future<void> _processCheckout({bool isBottomSheet = false}) async {
@@ -197,6 +243,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       setState(() {
         _cart.clear();
         _discountController.text = '0';
+        for (final controller in _negotiatedDiscountControllers.values) {
+          controller.dispose();
+        }
+        _negotiatedDiscountControllers.clear();
       });
       if (isBottomSheet && Navigator.canPop(context)) {
         Navigator.pop(context);
@@ -500,11 +550,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                                   ),
                                   const SizedBox(height: AppStyles.spacingSm),
                                   CustomTextField(
-                                    controller: TextEditingController(
-                                      text: CurrencyInputFormatter.formatFromNumber(
-                                        item.negotiatedDiscount,
-                                      ),
-                                    ),
+                                    controller: _getNegotiatedDiscountController(item),
                                     labelText: 'Harga Nego',
                                     keyboardType: TextInputType.number,
                                     inputFormatters: [CurrencyInputFormatter()],
