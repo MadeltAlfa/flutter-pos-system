@@ -24,10 +24,34 @@ class DateConverter {
   }
 
   static String formatDate(DateTime dateTime) {
-    return DateFormat('dd MMM yyyy').format(dateTime);
+    return DateFormat('dd-MMMM-yyyy').format(dateTime);
   }
 
   static String formatTime(DateTime dateTime) {
     return DateFormat('HH:mm').format(dateTime);
   }
+
+  static DateTime parseDateFlexible(String dateStr) {
+    try {
+      return DateFormat('dd-MMMM-yyyy').parse(dateStr);
+    } catch (_) {}
+    try {
+      return DateFormat('dd MMM yyyy').parse(dateStr);
+    } catch (_) {}
+    return DateTime.tryParse(dateStr) ?? DateTime.now();
+  }
+
+  static String formatForEdit(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '';
+    try {
+      DateTime dt = DateTime.parse(dateStr);
+      return DateFormat('dd-MMMM-yyyy').format(dt);
+    } catch (_) {}
+    try {
+      DateTime dt = DateFormat('dd MMM yyyy').parse(dateStr);
+      return DateFormat('dd-MMMM-yyyy').format(dt);
+    } catch (_) {}
+    return dateStr;
+  }
+
 }

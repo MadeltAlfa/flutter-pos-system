@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_item.dart';
+import '../../core/util/currency_input_formatter.dart';
 import '../manager/product_provider.dart';
 import '../manager/transaction_provider.dart';
 import '../utils/app_styles.dart';
@@ -13,8 +15,8 @@ import '../../core/util/app_constants.dart';
 import '../../core/util/date_converter.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
+import '../widgets/product_image_view.dart';
 import '../../core/usecases/usecase.dart';
-import 'dart:io';
 import 'package:equatable/equatable.dart';
 
 class CheckoutPage extends ConsumerStatefulWidget {
@@ -39,11 +41,19 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     );
   }
 
-  double get _discountAmount {
-    return double.tryParse(_discountController.text) ?? 0.0;
+  double get _discountPercentage {
+    return CurrencyInputFormatter.parseToDouble(_discountController.text);
   }
 
-  double get _totalPrice => _subtotal - _discountAmount;
+  double get _effectiveDiscountPercentage {
+    return _discountPercentage.clamp(0.0, 100.0);
+  }
+
+  double get _discountAmount {
+    return _subtotal * (_effectiveDiscountPercentage / 100);
+  }
+
+  double get _totalPrice => (_subtotal - _discountAmount).clamp(0.0, double.infinity);
 
   @override
   void dispose() {
@@ -89,20 +99,29 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     onCartChanged?.call();
   }
 
-  void _updateItemSoldPrice(TransactionItemWithProduct item, double newPrice,
-      {VoidCallback? onCartChanged}) {
+  void _updateItemNegotiatedDiscount(
+    TransactionItemWithProduct item,
+    double discountAmount, {
+    VoidCallback? onCartChanged,
+  }) {
     setState(() {
       final index = _cart.indexWhere(
         (cartItem) => cartItem.product.id == item.product.id,
       );
       if (index != -1) {
-        _cart[index] = _cart[index].copyWith(soldPrice: newPrice);
+        final normalizedDiscount = discountAmount.clamp(
+          0.0,
+          item.originalUnitPrice,
+        );
+        _cart[index] = _cart[index].copyWith(
+          soldPrice: item.originalUnitPrice - normalizedDiscount,
+        );
       }
     });
     onCartChanged?.call();
   }
 
-  Future<void> _processCheckout() async {
+  Future<void> _processCheckout({bool isBottomSheet = false}) async {
     if (_cart.isEmpty) {
       _showThemedSnackbar('Keranjang belanja kosong!', AppStyles.dangerColor, Icons.warning_rounded);
       return;
@@ -164,11 +183,24 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     if (success) {
       // Refresh product list to reflect stock changes
       ref.read(productNotifierProvider.notifier).fetchProducts();
+      final now = DateTime.now();
+      final todayDate = DateTime(now.year, now.month, now.day);
+      final monthDate = DateTime(now.year, now.month, 1);
+
+      ref.invalidate(dailySalesProvider(todayDate));
+      ref.invalidate(monthlySalesProvider(monthDate));
+      ref.invalidate(dailyProfitProvider(todayDate));
+      ref.invalidate(monthlyProfitProvider(monthDate));
+      ref.invalidate(weeklySalesProvider);
+      ref.invalidate(monthlyProfitListProvider);
 
       setState(() {
         _cart.clear();
         _discountController.text = '0';
       });
+      if (isBottomSheet && Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
       _showThemedSnackbar('Transaksi Berhasil!', AppStyles.successColor, Icons.check_circle_rounded);
     } else {
       _showThemedSnackbar('Transaksi Gagal. Coba lagi.', AppStyles.dangerColor, Icons.error_outline_rounded);
@@ -312,6 +344,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   child: _buildCartPanel(
                     scrollController: scrollController,
                     onCartChanged: () => setBottomSheetState(() {}),
+                    isBottomSheet: true,
                   ),
                 );
               },
@@ -347,43 +380,14 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: product.imagePath != null &&
-                              product.imagePath!.isNotEmpty
-                          ? ClipRRect(
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(AppStyles.spacingSm),
-                              ),
-                              child: Image.file(
-                                File(product.imagePath!),
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                  color: AppStyles.gray100,
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.broken_image_rounded,
-                                      color: AppStyles.gray400,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
-                          : Container(
-                              decoration: const BoxDecoration(
-                                color: AppStyles.gray100,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(AppStyles.spacingSm),
-                                ),
-                              ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.image_rounded,
-                                  size: 40,
-                                  color: AppStyles.gray400,
-                                ),
-                              ),
-                            ),
+                      child: ProductImageView(
+                        imagePath: product.imagePath,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(AppStyles.spacingSm),
+                        ),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(AppStyles.spacingSm),
@@ -434,6 +438,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   Widget _buildCartPanel({
     ScrollController? scrollController,
     VoidCallback? onCartChanged,
+    bool isBottomSheet = false,
   }) {
     return DashboardCard(
       child: Column(
@@ -487,25 +492,33 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                                     ),
                                   ),
                                   Text(
-                                    '${AppConstants.defaultCurrency} ${item.soldPrice.toStringAsFixed(0)} x ${item.quantity}',
+                                    '${AppConstants.defaultCurrency} ${item.originalUnitPrice.toStringAsFixed(0)} x ${item.quantity}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: AppStyles.gray500,
                                     ),
                                   ),
+                                  const SizedBox(height: AppStyles.spacingSm),
                                   CustomTextField(
                                     controller: TextEditingController(
-                                      text: item.soldPrice.toStringAsFixed(0),
+                                      text: CurrencyInputFormatter.formatFromNumber(
+                                        item.negotiatedDiscount,
+                                      ),
                                     ),
                                     labelText: 'Harga Nego',
                                     keyboardType: TextInputType.number,
+                                    inputFormatters: [CurrencyInputFormatter()],
                                     padding: EdgeInsets.zero,
                                     onChanged: (value) {
-                                      double? newPrice = double.tryParse(value);
-                                      if (newPrice != null) {
-                                        _updateItemSoldPrice(item, newPrice,
-                                            onCartChanged: onCartChanged);
-                                      }
+                                      final negotiatedDiscount =
+                                          CurrencyInputFormatter.parseToDouble(
+                                            value,
+                                          );
+                                      _updateItemNegotiatedDiscount(
+                                        item,
+                                        negotiatedDiscount,
+                                        onCartChanged: onCartChanged,
+                                      );
                                     },
                                   ),
                                 ],
@@ -557,18 +570,23 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           const SizedBox(height: AppStyles.spacingMd),
           CustomTextField(
             controller: _discountController,
-            labelText: 'Diskon',
+            labelText: 'Diskon (%)',
             keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (value) {
               setState(() {});
               onCartChanged?.call();
             },
-            prefixText: AppConstants.defaultCurrency,
+            suffixText: '%',
           ),
           const SizedBox(height: AppStyles.spacingMd),
           _buildPriceRow('Subtotal', _subtotal, AppStyles.gray700),
           const SizedBox(height: AppStyles.spacingXs),
-          _buildPriceRow('Diskon', _discountAmount, AppStyles.dangerColor),
+          _buildPriceRow(
+            'Diskon (${_effectiveDiscountPercentage.toStringAsFixed(_effectiveDiscountPercentage % 1 == 0 ? 0 : 1)}%)',
+            _discountAmount,
+            AppStyles.dangerColor,
+          ),
           const SizedBox(height: AppStyles.spacingSm),
           _buildPriceRow(
             'Total Harga',
@@ -579,7 +597,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           const SizedBox(height: AppStyles.spacingMd),
           CustomButton(
             text: 'Proses Pembayaran',
-            onPressed: _processCheckout,
+            onPressed: () => _processCheckout(isBottomSheet: isBottomSheet),
           ),
         ],
       ),
@@ -600,7 +618,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           ),
         ),
         Text(
-          '${AppConstants.defaultCurrency} ${amount.toStringAsFixed(0)}',
+          '${AppConstants.defaultCurrency} ${CurrencyInputFormatter.formatFromNumber(amount)}',
           style: TextStyle(
             fontSize: isBold ? 18 : 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
@@ -626,6 +644,11 @@ class TransactionItemWithProduct extends Equatable {
 
   @override
   List<Object?> get props => [product.id, soldPrice, quantity];
+
+  double get originalUnitPrice => product.sellingPrice;
+
+  double get negotiatedDiscount =>
+      (originalUnitPrice - soldPrice).clamp(0.0, originalUnitPrice);
 
   TransactionItemWithProduct copyWith({
     Product? product,

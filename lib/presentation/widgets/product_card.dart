@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
 import '../../domain/entities/product.dart';
 import '../utils/app_styles.dart';
 import '../../core/util/app_constants.dart';
+import 'product_image_view.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -22,36 +22,14 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: product.imagePath != null && product.imagePath!.isNotEmpty
-                  ? ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(AppStyles.spacingSm),
-                      ),
-                      child: Image.file(
-                        File(product.imagePath!),
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: AppStyles.gray200,
-                          child: Center(
-                            child: Icon(
-                              Icons.broken_image,
-                              color: AppStyles.gray500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : Container(
-                      color: AppStyles.gray200,
-                      child: Center(
-                        child: Icon(
-                          Icons.image,
-                          size: 50,
-                          color: AppStyles.gray500,
-                        ),
-                      ),
-                    ),
+              child: ProductImageView(
+                imagePath: product.imagePath,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppStyles.spacingSm),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppStyles.spacingSm),

@@ -6,13 +6,13 @@ import '../utils/responsive.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/page_header.dart';
 import 'product_form_page.dart';
-import 'dart:io';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../domain/entities/product.dart';
 import '../../core/util/app_constants.dart';
 import 'dart:typed_data';
+import '../widgets/product_image_view.dart';
 
 class ProductListPage extends ConsumerWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -146,50 +146,15 @@ class ProductListPage extends ConsumerWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (product.imagePath != null &&
-                                product.imagePath!.isNotEmpty)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  AppStyles.spacingSm,
-                                ),
-                                child: Image.file(
-                                  File(product.imagePath!),
-                                  width: 80,
-                                  height: 80,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: AppStyles.gray100,
-                                      borderRadius: BorderRadius.circular(
-                                        AppStyles.spacingSm,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.broken_image_rounded,
-                                      color: AppStyles.gray400,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: AppStyles.gray100,
-                                  borderRadius: BorderRadius.circular(
-                                    AppStyles.spacingSm,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.image_rounded,
-                                  size: 40,
-                                  color: AppStyles.gray400,
-                                ),
+                            ProductImageView(
+                              imagePath: product.imagePath,
+                              width: 80,
+                              height: 80,
+                              fit: BoxFit.cover,
+                              borderRadius: BorderRadius.circular(
+                                AppStyles.spacingSm,
                               ),
+                            ),
                             const SizedBox(width: AppStyles.spacingMd),
                             Expanded(
                               child: Column(

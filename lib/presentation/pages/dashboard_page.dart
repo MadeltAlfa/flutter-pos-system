@@ -17,10 +17,12 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final DateTime now = DateTime.now();
-    final todaySales = ref.watch(dailySalesProvider(now));
-    final thisMonthSales = ref.watch(monthlySalesProvider(now));
-    final todayProfit = ref.watch(dailyProfitProvider(now));
-    final thisMonthProfit = ref.watch(monthlyProfitProvider(now));
+    final DateTime todayDate = DateTime(now.year, now.month, now.day);
+    final DateTime monthDate = DateTime(now.year, now.month, 1);
+    final todaySales = ref.watch(dailySalesProvider(todayDate));
+    final thisMonthSales = ref.watch(monthlySalesProvider(monthDate));
+    final todayProfit = ref.watch(dailyProfitProvider(todayDate));
+    final thisMonthProfit = ref.watch(monthlyProfitProvider(monthDate));
     final weeklySales = ref.watch(weeklySalesProvider);
     final monthlyProfits = ref.watch(monthlyProfitListProvider);
 

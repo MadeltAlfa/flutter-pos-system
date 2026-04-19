@@ -148,6 +148,7 @@ final dailySalesProvider = FutureProvider.family<double, DateTime>((
   ref,
   date,
 ) async {
+  ref.watch(transactionNotifierProvider);
   final getDailySales = ref.read(getDailySalesUseCaseProvider);
   final result = await getDailySales(DateTimeParams(date: date));
   return result.fold(
@@ -160,6 +161,7 @@ final monthlySalesProvider = FutureProvider.family<double, DateTime>((
   ref,
   date,
 ) async {
+  ref.watch(transactionNotifierProvider);
   final getMonthlySales = ref.read(getMonthlySalesUseCaseProvider);
   final result = await getMonthlySales(DateTimeParams(date: date));
   return result.fold(
@@ -172,6 +174,7 @@ final dailyProfitProvider = FutureProvider.family<double, DateTime>((
   ref,
   date,
 ) async {
+  ref.watch(transactionNotifierProvider);
   final getDailyProfit = ref.read(getDailyProfitUseCaseProvider);
   final result = await getDailyProfit(DateTimeParams(date: date));
   return result.fold(
@@ -184,6 +187,7 @@ final monthlyProfitProvider = FutureProvider.family<double, DateTime>((
   ref,
   date,
 ) async {
+  ref.watch(transactionNotifierProvider);
   final getMonthlyProfit = ref.read(getMonthlyProfitUseCaseProvider);
   final result = await getMonthlyProfit(DateTimeParams(date: date));
   return result.fold(
@@ -207,6 +211,7 @@ String _mapFailureToMessageStatic(Failure failure) {
 
 /// Returns a list of 7 daily sales totals for the current week (Mon-Sun).
 final weeklySalesProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(transactionNotifierProvider);
   final getDailySales = ref.read(getDailySalesUseCaseProvider);
   final now = DateTime.now();
   // Find the Monday of this week
@@ -223,6 +228,7 @@ final weeklySalesProvider = FutureProvider<List<double>>((ref) async {
 
 /// Returns a list of monthly profit totals for the last 5 months.
 final monthlyProfitListProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(transactionNotifierProvider);
   final getMonthlyProfit = ref.read(getMonthlyProfitUseCaseProvider);
   final now = DateTime.now();
 

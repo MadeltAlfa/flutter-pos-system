@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../utils/app_styles.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -13,6 +14,8 @@ class CustomTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final IconData? suffixIcon;
   final String? prefixText;
+  final String? suffixText;
+  final List<TextInputFormatter>? inputFormatters;
   final EdgeInsetsGeometry padding;
 
   const CustomTextField({
@@ -28,6 +31,8 @@ class CustomTextField extends StatelessWidget {
     this.onChanged,
     this.suffixIcon,
     this.prefixText,
+    this.suffixText,
+    this.inputFormatters,
     this.padding = const EdgeInsets.only(bottom: AppStyles.spacingMd),
   });
 
@@ -41,6 +46,7 @@ class CustomTextField extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           prefixText: prefixText,
+          suffixText: suffixText,
           suffixIcon: suffixIcon != null
               ? IconButton(
                   icon: Icon(suffixIcon, color: AppStyles.gray500),
@@ -54,6 +60,7 @@ class CustomTextField extends StatelessWidget {
         onTap: onTap,
         validator: validator,
         onChanged: onChanged,
+        inputFormatters: inputFormatters,
         style: AppStyles.bodyText1,
       ),
     );
