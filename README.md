@@ -13,6 +13,14 @@ Fokus utama project:
 - Riwayat transaksi yang tersimpan lokal
 - Export laporan stok dan transaksi ke PDF
 
+## Download APK
+
+File APK release sudah disertakan di repository dan bisa diunduh langsung dari link berikut:
+
+- [Download APK](assets/apk/app-arm64-v8a-release.apk)
+- Target build: `arm64-v8a`
+- Nama file: `app-arm64-v8a-release.apk`
+
 ## Key Features
 
 - Dashboard analitik dengan ringkasan penjualan harian, profit harian, penjualan bulanan, dan profit bulanan
