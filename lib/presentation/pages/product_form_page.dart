@@ -13,8 +13,9 @@ import '../widgets/product_image_view.dart';
 
 class ProductFormPage extends ConsumerStatefulWidget {
   final Product? product; // Untuk mode edit
+  final String? initialImagePath;
 
-  const ProductFormPage({super.key, this.product});
+  const ProductFormPage({super.key, this.product, this.initialImagePath});
 
   @override
   ConsumerState<ProductFormPage> createState() => _ProductFormPageState();
@@ -62,9 +63,10 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
           ? DateConverter.formatForEdit(widget.product!.expiredDate)
           : '',
     );
-    _imagePath = widget.product?.imagePath;
+    _imagePath = widget.initialImagePath ?? widget.product?.imagePath;
     _originalImagePath = widget.product?.imagePath;
-    _recoverLostImage();
+    _hasNewImageSelection =
+        widget.initialImagePath != null && widget.initialImagePath!.isNotEmpty;
   }
 
   @override
@@ -91,24 +93,6 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
         _imageRemoved = false;
       });
     }
-  }
-
-  Future<void> _recoverLostImage() async {
-    final picker = ImagePicker();
-    final lostData = await picker.retrieveLostData();
-
-    if (!mounted || lostData.isEmpty) return;
-
-    final recoveredFile = (lostData.files != null && lostData.files!.isNotEmpty)
-        ? lostData.files!.first
-        : lostData.file;
-    if (recoveredFile == null) return;
-
-    setState(() {
-      _imagePath = recoveredFile.path;
-      _hasNewImageSelection = true;
-      _imageRemoved = false;
-    });
   }
 
   void _removeImage() {

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'presentation/pages/dashboard_page.dart';
 import 'presentation/pages/product_list_page.dart';
 import 'presentation/pages/checkout_page.dart';
 import 'presentation/pages/transaction_history_page.dart';
+import 'presentation/pages/product_form_page.dart';
 import 'presentation/utils/app_styles.dart';
 import 'presentation/utils/responsive.dart';
 import 'presentation/widgets/side_menu.dart';
@@ -78,10 +80,57 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _selectedIndex = 0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _isRecoveringLostImage = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _recoverLostProductImage();
+  }
 
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
+    });
+  }
+
+  Future<void> _recoverLostProductImage() async {
+    if (_isRecoveringLostImage) return;
+    _isRecoveringLostImage = true;
+
+    final picker = ImagePicker();
+    final lostData = await picker.retrieveLostData();
+
+    if (!mounted || lostData.isEmpty) {
+      _isRecoveringLostImage = false;
+      return;
+    }
+
+    final recoveredFile = (lostData.files != null && lostData.files!.isNotEmpty)
+        ? lostData.files!.first
+        : lostData.file;
+
+    if (recoveredFile == null) {
+      _isRecoveringLostImage = false;
+      return;
+    }
+
+    setState(() {
+      _selectedIndex = 1;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => ProductFormPage(
+            initialImagePath: recoveredFile.path,
+          ),
+        ),
+      );
+
+      _isRecoveringLostImage = false;
     });
   }
 
